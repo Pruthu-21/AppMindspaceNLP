@@ -3,6 +3,28 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
+  /// Builds a `material_ui` [TextTheme] using `GoogleFonts.inter` because
+  /// `google_fonts`'s `interTextTheme` currently returns Flutter's legacy `TextTheme`.
+  static TextTheme _interTextTheme(TextTheme base) {
+    return TextTheme(
+      displayLarge: GoogleFonts.inter(textStyle: base.displayLarge),
+      displayMedium: GoogleFonts.inter(textStyle: base.displayMedium),
+      displaySmall: GoogleFonts.inter(textStyle: base.displaySmall),
+      headlineLarge: GoogleFonts.inter(textStyle: base.headlineLarge),
+      headlineMedium: GoogleFonts.inter(textStyle: base.headlineMedium),
+      headlineSmall: GoogleFonts.inter(textStyle: base.headlineSmall),
+      titleLarge: GoogleFonts.inter(textStyle: base.titleLarge),
+      titleMedium: GoogleFonts.inter(textStyle: base.titleMedium),
+      titleSmall: GoogleFonts.inter(textStyle: base.titleSmall),
+      bodyLarge: GoogleFonts.inter(textStyle: base.bodyLarge),
+      bodyMedium: GoogleFonts.inter(textStyle: base.bodyMedium),
+      bodySmall: GoogleFonts.inter(textStyle: base.bodySmall),
+      labelLarge: GoogleFonts.inter(textStyle: base.labelLarge),
+      labelMedium: GoogleFonts.inter(textStyle: base.labelMedium),
+      labelSmall: GoogleFonts.inter(textStyle: base.labelSmall),
+    );
+  }
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -24,7 +46,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.dividerLight, width: 1),
         ),
       ),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme).copyWith(
+      textTheme: _interTextTheme(ThemeData.light().textTheme).copyWith(
         displayLarge: GoogleFonts.inter(
           fontSize: 32,
           fontWeight: FontWeight.bold,
@@ -109,7 +131,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.dividerDark, width: 1),
         ),
       ),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).copyWith(
+      textTheme: _interTextTheme(ThemeData.dark().textTheme).copyWith(
         displayLarge: GoogleFonts.inter(
           fontSize: 32,
           fontWeight: FontWeight.bold,
