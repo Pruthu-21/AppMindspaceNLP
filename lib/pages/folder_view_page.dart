@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
 import '../constants/api_constants.dart';
@@ -17,7 +17,7 @@ import '../services/download_service.dart';
 class FolderViewPage extends StatefulWidget {
   final FileModel folder;
 
-  const FolderViewPage({Key? key, required this.folder}) : super(key: key);
+  const FolderViewPage({super.key, required this.folder});
 
   @override
   State<FolderViewPage> createState() => _FolderViewPageState();
@@ -750,7 +750,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
                             });
                           },
                         );
-                      }).toList(),
+                      }),
                   ],
                 ),
               ),
@@ -841,7 +841,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
         color: isDark ? AppColors.surfaceDark : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),

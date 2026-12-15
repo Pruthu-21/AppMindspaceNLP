@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
@@ -14,7 +14,7 @@ import '../widgets/app_toast.dart';
 import 'file_details_page.dart';
 
 class RecentPage extends StatefulWidget {
-  const RecentPage({Key? key}) : super(key: key);
+  const RecentPage({super.key});
 
   @override
   State<RecentPage> createState() => _RecentPageState();

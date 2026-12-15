@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mindspace_nlp/models/file_model.dart';
 import 'package:mindspace_nlp/pages/file_details_page.dart';

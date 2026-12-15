@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import '../../constants/api_constants.dart';
 import '../../constants/app_colors.dart';
@@ -24,7 +24,7 @@ class AdminUser {
 }
 
 class AdminPanelPage extends StatefulWidget {
-  const AdminPanelPage({Key? key}) : super(key: key);
+  const AdminPanelPage({super.key});
 
   @override
   State<AdminPanelPage> createState() => _AdminPanelPageState();
@@ -405,7 +405,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                       child: Row(
                         children: [
                           CircleAvatar(
-                            backgroundColor: avatarColor.withOpacity(0.12),
+                            backgroundColor: avatarColor.withValues(alpha: 0.12),
                             child: Text(
                               user.initials,
                               style: TextStyle(color: avatarColor, fontWeight: FontWeight.bold, fontSize: 14),
@@ -427,7 +427,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary.withOpacity(0.1),
+                                          color: AppColors.primary.withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(6),
                                         ),
                                         child: const Text(
@@ -548,7 +548,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withOpacity(0.1),
+                  color: AppColors.accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../main.dart' show AppStartupHelper;
 import '../services/language_notifier.dart';
@@ -7,7 +7,7 @@ import '../services/language_notifier.dart';
 /// rounded tile with soft glow, staggered title + progress + footer, then a
 /// fade into AppStartupHelper (LoginPage or NavigationShell).
 class SplashPage extends StatefulWidget {
-  const SplashPage({Key? key}) : super(key: key);
+  const SplashPage({super.key});
 
   @override
   State<SplashPage> createState() => _SplashPageState();
@@ -83,8 +83,8 @@ class _SplashPageState extends State<SplashPage>
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 500),
-        pageBuilder: (_, __, ___) => const AppStartupHelper(),
-        transitionsBuilder: (_, animation, __, child) =>
+        pageBuilder: (_, _, _) => const AppStartupHelper(),
+        transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
     );
@@ -249,7 +249,7 @@ class _SplashPageState extends State<SplashPage>
                         ),
                         child: AnimatedBuilder(
                           animation: _progress,
-                          builder: (_, __) => Align(
+                          builder: (_, _) => Align(
                             alignment: Alignment.centerLeft,
                             child: FractionallySizedBox(
                               widthFactor:

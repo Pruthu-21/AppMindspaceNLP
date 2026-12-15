@@ -1,5 +1,5 @@
 import "dart:async";
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 import '../constants/mock_data.dart';
 import '../models/file_model.dart';
@@ -15,9 +15,9 @@ class FileDetailsPage extends StatefulWidget {
   final FileModel file;
 
   const FileDetailsPage({
-    Key? key,
+    super.key,
     required this.file,
-  }) : super(key: key);
+  });
 
   @override
   State<FileDetailsPage> createState() => _FileDetailsPageState();
@@ -440,7 +440,7 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -509,11 +509,11 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha: 0.9),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   blurRadius: 16,
                 ),
               ],
@@ -539,7 +539,7 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
       child: Container(
         padding: const EdgeInsets.all(28),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
+          color: color.withValues(alpha: 0.08),
           shape: BoxShape.circle,
         ),
         child: Icon(

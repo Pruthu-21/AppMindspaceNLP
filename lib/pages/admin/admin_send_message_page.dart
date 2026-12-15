@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/message_service.dart';
 
 class AdminSendMessagePage extends StatefulWidget {
   final String adminToken;
 
-  const AdminSendMessagePage({Key? key, required this.adminToken}) : super(key: key);
+  const AdminSendMessagePage({super.key, required this.adminToken});
 
   @override
   State<AdminSendMessagePage> createState() => _AdminSendMessagePageState();

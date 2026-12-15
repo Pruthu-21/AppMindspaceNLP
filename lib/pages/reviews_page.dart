@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
@@ -24,7 +24,7 @@ class ChatMessage {
 }
 
 class ReviewsPage extends StatefulWidget {
-  const ReviewsPage({Key? key}) : super(key: key);
+  const ReviewsPage({super.key});
 
   @override
   State<ReviewsPage> createState() => _ReviewsPageState();
@@ -34,7 +34,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   List<ChatMessage> _messages = [];
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   static const String adminEmail = 'mindspace0123@gmail.com';
 

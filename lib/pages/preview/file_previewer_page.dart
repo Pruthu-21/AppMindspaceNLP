@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../models/file_model.dart';
 import '../../services/offline_access_tracker.dart';
 import '../../widgets/platform_preview/preview_loader.dart';

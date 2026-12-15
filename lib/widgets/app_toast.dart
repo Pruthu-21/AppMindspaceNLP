@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 
 class AppToast {
@@ -82,14 +82,13 @@ class _ToastWidget extends StatefulWidget {
   final VoidCallback onDismiss;
 
   const _ToastWidget({
-    Key? key,
     required this.message,
     required this.icon,
     required this.iconColor,
     required this.borderColor,
     required this.isDark,
     required this.onDismiss,
-  }) : super(key: key);
+  });
 
   @override
   State<_ToastWidget> createState() => _ToastWidgetState();

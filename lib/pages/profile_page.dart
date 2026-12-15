@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants/app_colors.dart';
 import '../constants/mock_data.dart';
 import '../services/role_manager.dart';
@@ -42,7 +42,7 @@ class ThemeNotifier {
 }
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({Key? key}) : super(key: key);
+  const ProfilePage({super.key});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -192,7 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     }
                   },
                 );
-              }).toList(),
+              }),
               const SizedBox(height: 16),
             ],
           ),
@@ -242,7 +242,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.primary.withOpacity(0.2),
+                            color: theme.colorScheme.primary.withValues(alpha: 0.2),
                             blurRadius: 20,
                             offset: const Offset(0, 10),
                           ),
@@ -424,7 +424,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         child: LinearProgressIndicator(
                           value: used / total,
                           color: theme.colorScheme.primary,
-                          backgroundColor: isDark ? Colors.white10 : Colors.black.withOpacity(0.05),
+                          backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
                           minHeight: 6,
                         ),
                       ),
@@ -457,7 +457,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       ThemeNotifier.toggleTheme(_isDarkMode);
                     });
                   },
-                  activeColor: theme.colorScheme.primary,
+                  activeThumbColor: theme.colorScheme.primary,
                 ),
                 onTap: () {},
               ),
@@ -543,7 +543,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       );
                     },
-                    activeColor: theme.colorScheme.primary,
+                    activeThumbColor: theme.colorScheme.primary,
                   ),
                   onTap: () {},
                 ),

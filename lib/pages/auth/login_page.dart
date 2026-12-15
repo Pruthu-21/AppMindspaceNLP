@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/buttons.dart';
 import '../../services/auth_manager.dart';
@@ -7,7 +7,7 @@ import '../../widgets/app_toast.dart';
 import 'register_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({Key? key}) : super(key: key);
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();

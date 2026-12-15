@@ -68,8 +68,8 @@ class OfflineAccessTracker {
             'file_name': fileName,
             'accessed_at': DateTime.now().toIso8601String(),
             'increment_open': incrementOpen,
-            if (viewDurationIncrement != null) 'view_duration_increment': viewDurationIncrement,
-            if (mediaDuration != null) 'media_duration': mediaDuration,
+            'view_duration_increment': ?viewDurationIncrement,
+            'media_duration': ?mediaDuration,
           }),
         ).timeout(const Duration(seconds: 4));
 
@@ -140,7 +140,7 @@ class OfflineAccessTracker {
             'accessed_at': DateTime.now().toIso8601String(),
             'increment_open': false,
             'view_duration_increment': viewDurationIncrement,
-            if (mediaDuration != null) 'media_duration': mediaDuration,
+            'media_duration': ?mediaDuration,
           });
         }
       } else {
@@ -150,8 +150,8 @@ class OfflineAccessTracker {
           'file_name': fileName ?? 'File #$fileId',
           'accessed_at': DateTime.now().toIso8601String(),
           'increment_open': incrementOpen,
-          if (viewDurationIncrement != null) 'view_duration_increment': viewDurationIncrement,
-          if (mediaDuration != null) 'media_duration': mediaDuration,
+          'view_duration_increment': ?viewDurationIncrement,
+          'media_duration': ?mediaDuration,
         });
       }
 

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../../constants/app_colors.dart';
@@ -24,7 +24,7 @@ import 'package:file_picker/file_picker.dart';
 import 'messages_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({Key? key}) : super(key: key);
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -93,8 +93,9 @@ class _HomePageState extends State<HomePage> {
       if (decoded is List) {
         data = decoded;
       } else if (decoded is Map) {
-        if (decoded['data'] is List) data = decoded['data'] as List;
-        else if (decoded['files'] is List) data = decoded['files'] as List;
+        if (decoded['data'] is List) {
+          data = decoded['data'] as List;
+        } else if (decoded['files'] is List) data = decoded['files'] as List;
         else if (decoded['items'] is List) data = decoded['items'] as List;
         else if (decoded['result'] is List) data = decoded['result'] as List;
       }
@@ -605,7 +606,7 @@ class _HomePageState extends State<HomePage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 28),
@@ -642,7 +643,7 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.error.withOpacity(0.1),
+                color: AppColors.error.withValues(alpha: 0.1),
               ),
               child: const Icon(
                 Icons.wifi_off_rounded,
@@ -689,7 +690,7 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: theme.colorScheme.primary.withOpacity(0.1),
+              color: theme.colorScheme.primary.withValues(alpha: 0.1),
             ),
             child: Icon(
               Icons.folder_open_rounded,
@@ -773,9 +774,9 @@ class _HomePageState extends State<HomePage> {
                                     margin: const EdgeInsets.only(right: 8),
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary.withOpacity(0.18),
+                                      color: AppColors.primary.withValues(alpha: 0.18),
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: AppColors.primary.withOpacity(0.4)),
+                                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -934,10 +935,10 @@ class _HomePageState extends State<HomePage> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               decoration: BoxDecoration(
-                                color: theme.colorScheme.primary.withOpacity(0.08),
+                                color: theme.colorScheme.primary.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: theme.colorScheme.primary.withOpacity(0.15),
+                                  color: theme.colorScheme.primary.withValues(alpha: 0.15),
                                 ),
                               ),
                               child: Row(
@@ -1190,7 +1191,7 @@ class _HomePageState extends State<HomePage> {
         color: isDark ? AppColors.surfaceDark : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -1593,7 +1594,7 @@ class _HomePageState extends State<HomePage> {
                             });
                           },
                         );
-                      }).toList(),
+                      }),
                   ],
                 ),
               ),

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/message_service.dart';
 
 class MessagesPage extends StatefulWidget {
   final String userToken;
 
-  const MessagesPage({Key? key, required this.userToken}) : super(key: key);
+  const MessagesPage({super.key, required this.userToken});
 
   @override
   State<MessagesPage> createState() => _MessagesPageState();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../constants/app_colors.dart';
 import '../../widgets/buttons.dart';
 import '../../services/auth_manager.dart';
@@ -6,7 +6,7 @@ import '../navigation_shell.dart';
 import '../../widgets/app_toast.dart';
 
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({Key? key}) : super(key: key);
+  const RegisterPage({super.key});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();

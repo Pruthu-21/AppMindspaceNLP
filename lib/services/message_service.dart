@@ -51,8 +51,9 @@ class MessageService {
         if (decoded is List) {
           data = decoded;
         } else if (decoded is Map) {
-          if (decoded['data'] is List) data = decoded['data'];
-          else if (decoded['messages'] is List) data = decoded['messages'];
+          if (decoded['data'] is List) {
+            data = decoded['data'];
+          } else if (decoded['messages'] is List) data = decoded['messages'];
         }
         
         if (data.isNotEmpty) {
@@ -87,8 +88,9 @@ class MessageService {
         if (decoded is List) {
           data = decoded;
         } else if (decoded is Map) {
-          if (decoded['data'] is List) data = decoded['data'];
-          else if (decoded['messages'] is List) data = decoded['messages'];
+          if (decoded['data'] is List) {
+            data = decoded['data'];
+          } else if (decoded['messages'] is List) data = decoded['messages'];
         }
         final fetchedMessages = data.map((json) => AppMessage.fromJson(json)).toList();
         messages.addAll(fetchedMessages);
