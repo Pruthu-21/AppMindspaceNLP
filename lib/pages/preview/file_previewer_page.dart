@@ -4,7 +4,6 @@ import '../../models/file_model.dart';
 import '../../services/offline_access_tracker.dart';
 import '../../widgets/platform_preview/preview_loader.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../reviews_page.dart'; // Just checking if it exists, or maybe we don't need the review sheet right away in the previewer
 import '../../widgets/custom_audio_player.dart';
 import '../../widgets/custom_video_player.dart';
 
@@ -31,16 +30,13 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
   @override
   void initState() {
     super.initState();
-    
+
     final file = widget.file;
     if (file is FileModel) {
       debugPrint('[ANALYTICS_DEBUG] EVENT=OPEN file_id=${file.id} file_name=${file.name}');
       OfflineAccessTracker.trackAccess(file.id, fileName: file.name);
-      
-      final String format = file.format.toLowerCase();
-      final bool isMedia = ['mp4', 'video', 'mov', 'mp3', 'audio', 'wav'].contains(format);
-      
-      if (!isMedia && !file.isFolder) {
+
+      if (!file.isMedia && !file.isFolder) {
         _nonMediaStartTime = DateTime.now();
         _previewTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
           final elapsed = DateTime.now().difference(_nonMediaStartTime!).inSeconds;
@@ -62,9 +58,7 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
     // last partial interval (0-4 seconds) is not silently lost.
     final file = widget.file;
     if (file is FileModel) {
-      final String format = file.format.toLowerCase();
-      final bool isMedia = ['mp4', 'video', 'mov', 'mp3', 'audio', 'wav'].contains(format);
-      if (!isMedia && !file.isFolder && _nonMediaStartTime != null) {
+      if (!file.isMedia && !file.isFolder && _nonMediaStartTime != null) {
         final elapsed = DateTime.now().difference(_nonMediaStartTime!).inSeconds;
         if (elapsed > 0) {
           OfflineAccessTracker.trackAccess(
@@ -78,12 +72,13 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
     }
     super.dispose();
   }
+
   Future<void> _openExternally(String url) async {
     final Uri uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Could not open file externally"))
+          const SnackBar(content: Text("Could not open file externally")),
         );
       }
     }
@@ -91,26 +86,27 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Attempt cast to FileModel
     final file = widget.file;
     final String url = (file is FileModel) ? (file.previewUrl ?? '') : '';
     final String name = (file is FileModel) ? file.name : 'Unknown';
-    final String format = (file is FileModel) ? file.format : 'doc';
+    final String format = (file is FileModel) ? file.effectiveFormat : 'doc';
     final int fileId = (file is FileModel) ? int.tryParse(file.id) ?? 0 : 0;
 
-    final bool isMedia = ['mp4', 'video', 'mov', 'mp3', 'audio', 'wav'].contains(format);
+    final bool isMedia = FileModel.isVideoFormat(format) || FileModel.isAudioFormat(format);
 
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: isMedia ? null : AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(name, style: const TextStyle(color: Colors.white, fontSize: 16)),
-      ),
+      appBar: isMedia
+          ? null
+          : AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => Navigator.pop(context),
+              ),
+              title: Text(name, style: const TextStyle(color: Colors.white, fontSize: 16)),
+            ),
       body: Center(
         child: _buildContent(format, url, name, fileId),
       ),
@@ -122,9 +118,9 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
       return const Text("No preview URL available", style: TextStyle(color: Colors.white70));
     }
 
-    if (format == 'pdf') {
-      return buildPlatformPdf(url);
-    } else if (format == 'mp4' || format == 'video' || format == 'mov') {
+    if (FileModel.isPdfFormat(format)) {
+      return SizedBox.expand(child: buildPlatformPdf(url));
+    } else if (FileModel.isVideoFormat(format)) {
       return CustomVideoPlayer(
         url: url,
         fileName: name,
@@ -132,7 +128,7 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
         initialPosition: widget.initialPosition ?? Duration.zero,
         autoPlay: widget.autoPlay,
       );
-    } else if (format == 'mp3' || format == 'audio' || format == 'wav') {
+    } else if (FileModel.isAudioFormat(format)) {
       return CustomAudioPlayer(
         url: url,
         fileName: name,
@@ -140,8 +136,8 @@ class _FilePreviewerPageState extends State<FilePreviewerPage> {
         initialPosition: widget.initialPosition ?? Duration.zero,
         autoPlay: widget.autoPlay,
       );
-    } else if (format == 'png' || format == 'jpg') {
-      return buildPlatformImage(url);
+    } else if (FileModel.isImageFormat(format)) {
+      return SizedBox.expand(child: buildPlatformImage(url));
     } else {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,

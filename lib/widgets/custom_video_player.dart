@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../constants/app_colors.dart';
 import '../services/offline_access_tracker.dart';
+import 'platform_preview/preview_loader.dart';
 
 class CustomVideoPlayer extends StatefulWidget {
   final String url;
@@ -108,10 +109,17 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
   @override
   void initState() {
     super.initState();
-    _initializeController();
+    if (!kIsWeb) {
+      _initializeController();
+    }
   }
 
   void _initializeController() {
+    final oldController = _controller;
+    _controller = null;
+    oldController?.removeListener(_playerListener);
+    oldController?.dispose();
+
     setState(() {
       _isInitialized = false;
       _hasError = false;
@@ -123,8 +131,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     } else {
       _controller = VideoPlayerController.file(File(widget.url));
     }
-    _controller!
-      ..initialize().then((_) {
+    _controller!.initialize().then((_) {
         if (mounted) {
           setState(() {
             _isInitialized = true;
@@ -136,7 +143,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
             _controller!.seekTo(widget.initialPosition);
           }
           if (widget.autoPlay) {
-            _controller!.play();
+            _controller!.play().catchError((_) {});
           }
           _controller!.addListener(_playerListener);
         }
@@ -151,7 +158,14 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
 
   void _playerListener() {
     if (!mounted || _controller == null) return;
-    
+
+    if (_controller!.value.hasError) {
+      setState(() {
+        _hasError = true;
+      });
+      return;
+    }
+
     if (widget.onPositionChanged != null) {
       widget.onPositionChanged!(_controller!.value.position);
     }
@@ -159,34 +173,35 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     if (widget.onPlayingChanged != null) {
       widget.onPlayingChanged!(_controller!.value.isPlaying);
     }
-    
-    
+
     final isPlaying = _controller!.value.isPlaying;
     if (isPlaying != _wasPlayingForTracking) {
       _wasPlayingForTracking = isPlaying;
       if (isPlaying) {
         _lastPlayStartTime = DateTime.now();
-        WakelockPlus.enable();
+        WakelockPlus.enable().catchError((_) {});
         _startTrackingTimer();
       } else {
         _flushRemainingTime();
         _lastPlayStartTime = null;
-        WakelockPlus.disable();
+        WakelockPlus.disable().catchError((_) {});
         _stopTrackingTimer();
       }
     }
-    
+
     setState(() {});
   }
 
   @override
   void dispose() {
-    _flushRemainingTime();
-    WakelockPlus.disable();
-    _hideTimer?.cancel();
-    _stopTrackingTimer();
-    _controller?.removeListener(_playerListener);
-    _controller?.dispose();
+    if (!kIsWeb) {
+      _flushRemainingTime();
+      WakelockPlus.disable().catchError((_) {});
+      _hideTimer?.cancel();
+      _stopTrackingTimer();
+      _controller?.removeListener(_playerListener);
+      _controller?.dispose();
+    }
     super.dispose();
   }
 
@@ -207,6 +222,20 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return buildPlatformVideoPlayer(
+        url: widget.url,
+        fileName: widget.fileName,
+        fileId: widget.fileId,
+        isMini: widget.isMini,
+        initialPosition: widget.initialPosition,
+        autoPlay: widget.autoPlay,
+        onPositionChanged: widget.onPositionChanged,
+        onPlayingChanged: widget.onPlayingChanged,
+        onDurationChanged: widget.onDurationChanged,
+      );
+    }
+
     final theme = Theme.of(context);
 
     if (_hasError) {
@@ -265,6 +294,9 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
     final value = _controller!.value;
     final position = value.position;
     final duration = value.duration;
+    final aspectRatio = (value.aspectRatio.isFinite && value.aspectRatio > 0) ? value.aspectRatio : (16 / 9);
+    final maxMs = duration.inMilliseconds > 0 ? duration.inMilliseconds.toDouble() : 1.0;
+    final posMs = position.inMilliseconds.toDouble().clamp(0.0, maxMs);
 
     if (widget.isMini) {
       // Mini Player Mode for FileDetailsPage
@@ -284,7 +316,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
               height: double.infinity,
               child: Center(
                 child: AspectRatio(
-                  aspectRatio: value.aspectRatio,
+                  aspectRatio: aspectRatio,
                   child: VideoPlayer(_controller!),
                 ),
               ),
@@ -331,11 +363,13 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 10.0),
                         ),
                         child: Slider(
-                          value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
-                          max: duration.inMilliseconds.toDouble(),
-                          onChanged: (val) {
-                            _controller!.seekTo(Duration(milliseconds: val.toInt()));
-                          },
+                          value: posMs,
+                          max: maxMs,
+                          onChanged: duration > Duration.zero
+                              ? (val) {
+                                  _controller!.seekTo(Duration(milliseconds: val.toInt()));
+                                }
+                              : null,
                         ),
                       ),
                     ),
@@ -363,7 +397,7 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
             // Full Screen Video Frame
             Center(
               child: AspectRatio(
-                aspectRatio: value.aspectRatio,
+                aspectRatio: aspectRatio,
                 child: VideoPlayer(_controller!),
               ),
             ),
@@ -479,12 +513,14 @@ class _CustomVideoPlayerState extends State<CustomVideoPlayer> {
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 16.0),
                         ),
                         child: Slider(
-                          value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
-                          max: duration.inMilliseconds.toDouble(),
-                          onChanged: (val) {
-                            _startHideTimer();
-                            _controller!.seekTo(Duration(milliseconds: val.toInt()));
-                          },
+                          value: posMs,
+                          max: maxMs,
+                          onChanged: duration > Duration.zero
+                              ? (val) {
+                                  _startHideTimer();
+                                  _controller!.seekTo(Duration(milliseconds: val.toInt()));
+                                }
+                              : null,
                         ),
                       ),
                       // Position labels

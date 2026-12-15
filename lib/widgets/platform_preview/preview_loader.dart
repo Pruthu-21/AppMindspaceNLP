@@ -1,1 +1,1 @@
-export 'preview_mobile.dart' if (dart.library.html) 'preview_web.dart';
+export 'preview_mobile.dart' if (dart.library.js_interop) 'preview_web.dart';

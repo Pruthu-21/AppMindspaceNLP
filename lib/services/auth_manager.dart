@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'role_manager.dart';
 import 'app_storage.dart';
+import '../constants/api_constants.dart';
 
 class MockUser {
   final String id;
@@ -22,7 +23,7 @@ class MockUser {
 }
 
 class AuthManager {
-  static const String _baseUrl = 'https://mindspacenlp.com/api';
+  static const String _baseUrl = ApiConstants.baseUrl;
 
   static MockUser? currentUser;
   static String? token;

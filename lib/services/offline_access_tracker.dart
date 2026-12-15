@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'app_storage.dart';
 import 'auth_manager.dart';
+import '../constants/api_constants.dart';
 
 class OfflineAccessTracker {
   static const String _storageKey = 'pending_offline_access_logs';
@@ -57,7 +58,7 @@ class OfflineAccessTracker {
     if (token != null && !token.startsWith('google_token_')) {
       try {
         final response = await http.post(
-          Uri.parse('https://mindspacenlp.com/api/drive/file/$fileId/access'),
+          Uri.parse('${ApiConstants.baseUrl}/drive/file/$fileId/access'),
           headers: {
             'Authorization': 'Bearer $token',
             'Accept': 'application/json',
@@ -189,7 +190,7 @@ class OfflineAccessTracker {
 
         try {
           final response = await http.post(
-            Uri.parse('https://mindspacenlp.com/api/drive/file/$fileId/access'),
+            Uri.parse('${ApiConstants.baseUrl}/drive/file/$fileId/access'),
             headers: {
               'Authorization': 'Bearer $token',
               'Accept': 'application/json',

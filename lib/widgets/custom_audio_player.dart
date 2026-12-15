@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../constants/app_colors.dart';
 import '../services/offline_access_tracker.dart';
+import 'platform_preview/preview_loader.dart';
 
 class CustomAudioPlayer extends StatefulWidget {
   final String url;
@@ -37,7 +38,7 @@ class CustomAudioPlayer extends StatefulWidget {
 
 class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTickerProviderStateMixin {
   VideoPlayerController? _controller;
-  late AnimationController _rotationController;
+  AnimationController? _rotationController;
   bool _isInitialized = false;
   bool _hasError = false;
   bool _showControls = true;
@@ -108,15 +109,21 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
   @override
   void initState() {
     super.initState();
-    _rotationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 12),
-    );
-
-    _initializeController();
+    if (!kIsWeb) {
+      _rotationController = AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 12),
+      );
+      _initializeController();
+    }
   }
 
   void _initializeController() {
+    final oldController = _controller;
+    _controller = null;
+    oldController?.removeListener(_playerListener);
+    oldController?.dispose();
+
     setState(() {
       _isInitialized = false;
       _hasError = false;
@@ -128,8 +135,7 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
     } else {
       _controller = VideoPlayerController.file(File(widget.url));
     }
-    _controller!
-      ..initialize().then((_) {
+    _controller!.initialize().then((_) {
         if (mounted) {
           setState(() {
             _isInitialized = true;
@@ -141,7 +147,7 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
             _controller!.seekTo(widget.initialPosition);
           }
           if (widget.autoPlay) {
-            _controller!.play();
+            _controller!.play().catchError((_) {});
           }
           _controller!.addListener(_playerListener);
         }
@@ -156,18 +162,26 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
 
   void _playerListener() {
     if (!mounted || _controller == null) return;
-    
+
+    if (_controller!.value.hasError) {
+      _rotationController?.stop();
+      setState(() {
+        _hasError = true;
+      });
+      return;
+    }
+
     // Sync vinyl rotation animation with player playing state
     if (_controller!.value.isPlaying) {
-      if (!_rotationController.isAnimating) {
-        _rotationController.repeat();
+      if (_rotationController != null && !_rotationController!.isAnimating) {
+        _rotationController!.repeat();
       }
     } else {
-      if (_rotationController.isAnimating) {
-        _rotationController.stop();
+      if (_rotationController != null && _rotationController!.isAnimating) {
+        _rotationController!.stop();
       }
     }
-    
+
     if (widget.onPositionChanged != null) {
       widget.onPositionChanged!(_controller!.value.position);
     }
@@ -175,35 +189,36 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
     if (widget.onPlayingChanged != null) {
       widget.onPlayingChanged!(_controller!.value.isPlaying);
     }
-    
-    
+
     final isPlaying = _controller!.value.isPlaying;
     if (isPlaying != _wasPlayingForTracking) {
       _wasPlayingForTracking = isPlaying;
       if (isPlaying) {
         _lastPlayStartTime = DateTime.now();
-        WakelockPlus.enable();
+        WakelockPlus.enable().catchError((_) {});
         _startTrackingTimer();
       } else {
         _flushRemainingTime();
         _lastPlayStartTime = null;
-        WakelockPlus.disable();
+        WakelockPlus.disable().catchError((_) {});
         _stopTrackingTimer();
       }
     }
-    
+
     setState(() {});
   }
 
   @override
   void dispose() {
-    _flushRemainingTime();
-    WakelockPlus.disable();
-    _hideTimer?.cancel();
-    _stopTrackingTimer();
-    _controller?.removeListener(_playerListener);
-    _controller?.dispose();
-    _rotationController.dispose();
+    if (!kIsWeb) {
+      _flushRemainingTime();
+      WakelockPlus.disable().catchError((_) {});
+      _hideTimer?.cancel();
+      _stopTrackingTimer();
+      _controller?.removeListener(_playerListener);
+      _controller?.dispose();
+      _rotationController?.dispose();
+    }
     super.dispose();
   }
 
@@ -224,6 +239,20 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      return buildPlatformAudioPlayer(
+        url: widget.url,
+        fileName: widget.fileName,
+        fileId: widget.fileId,
+        isMini: widget.isMini,
+        initialPosition: widget.initialPosition,
+        autoPlay: widget.autoPlay,
+        onPositionChanged: widget.onPositionChanged,
+        onPlayingChanged: widget.onPlayingChanged,
+        onDurationChanged: widget.onDurationChanged,
+      );
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -277,6 +306,8 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
     final value = _controller!.value;
     final position = value.position;
     final duration = value.duration;
+    final maxMs = duration.inMilliseconds > 0 ? duration.inMilliseconds.toDouble() : 1.0;
+    final posMs = position.inMilliseconds.toDouble().clamp(0.0, maxMs);
 
     if (widget.isMini) {
       return Container(
@@ -288,7 +319,7 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
               children: [
                 // Spinning Vinyl
                 RotationTransition(
-                  turns: _rotationController,
+                  turns: _rotationController!,
                   child: Container(
                     width: 70,
                     height: 70,
@@ -384,11 +415,13 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
                       overlayShape: const RoundSliderOverlayShape(overlayRadius: 12.0),
                     ),
                     child: Slider(
-                      value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
-                      max: duration.inMilliseconds.toDouble(),
-                      onChanged: (val) {
-                        _controller!.seekTo(Duration(milliseconds: val.toInt()));
-                      },
+                      value: posMs,
+                      max: maxMs,
+                      onChanged: duration > Duration.zero
+                          ? (val) {
+                              _controller!.seekTo(Duration(milliseconds: val.toInt()));
+                            }
+                          : null,
                     ),
                   ),
                 ),
@@ -423,7 +456,7 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
             // Large spinning vinyl (always visible)
             Center(
               child: RotationTransition(
-                turns: _rotationController,
+                turns: _rotationController!,
                 child: Container(
                   width: 220,
                   height: 220,
@@ -532,12 +565,14 @@ class _CustomAudioPlayerState extends State<CustomAudioPlayer> with SingleTicker
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 16.0),
                         ),
                         child: Slider(
-                          value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble()),
-                          max: duration.inMilliseconds.toDouble(),
-                          onChanged: (val) {
-                            _startHideTimer();
-                            _controller!.seekTo(Duration(milliseconds: val.toInt()));
-                          },
+                          value: posMs,
+                          max: maxMs,
+                          onChanged: duration > Duration.zero
+                              ? (val) {
+                                  _startHideTimer();
+                                  _controller!.seekTo(Duration(milliseconds: val.toInt()));
+                                }
+                              : null,
                         ),
                       ),
                       

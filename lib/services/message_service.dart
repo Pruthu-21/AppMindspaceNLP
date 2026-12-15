@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../constants/api_constants.dart';
 
 class AppMessage {
   final String id;
@@ -30,8 +31,7 @@ class AppMessage {
 }
 
 class MessageService {
-  // Replace with your actual API endpoint URL
-  final String baseUrl = 'https://mindspacenlp.com/api';
+  final String baseUrl = ApiConstants.baseUrl;
   
   static final ValueNotifier<bool> hasUnreadMessages = ValueNotifier(false);
 

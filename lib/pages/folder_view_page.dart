@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
 import '../models/file_model.dart';
 import '../widgets/search_bar_widget.dart';
@@ -66,7 +67,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
 
     try {
       final response = await http.get(
-        Uri.parse('https://mindspacenlp.com/api/drive/folder/${widget.folder.id}/contents'),
+        Uri.parse('${ApiConstants.baseUrl}/drive/folder/${widget.folder.id}/contents'),
         headers: {
           'Authorization': 'Bearer ${AuthManager.token}',
           'Accept': 'application/json',
@@ -124,7 +125,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
               if (!url.startsWith('/storage/') && url.startsWith('/drive/')) {
                 url = '/storage$url';
               }
-              url = 'https://mindspacenlp.com$url';
+              url = '${ApiConstants.baseDomain}$url';
             }
           }
 
@@ -205,25 +206,25 @@ class _FolderViewPageState extends State<FolderViewPage> {
   Future<void> _handleUploadToFolder() async {
     if (AuthManager.token == null) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
+      final files = await FilePicker.pickFiles(
         type: FileType.any,
       );
 
-      if (result != null && result.files.isNotEmpty) {
+      if (files.isNotEmpty) {
         if (mounted) AppToast.showInfo(context, 'Uploading file(s) into "${widget.folder.name}"...');
 
-        final uri = Uri.parse('https://mindspacenlp.com/api/admin/drive/upload');
+        final uri = Uri.parse('${ApiConstants.baseUrl}/admin/drive/upload');
         final request = http.MultipartRequest('POST', uri);
         request.headers['Authorization'] = 'Bearer ${AuthManager.token}';
         request.headers['Accept'] = 'application/json';
         request.fields['folder_id'] = widget.folder.id;
 
-        for (var picked in result.files) {
+        for (var picked in files) {
           if (picked.path != null) {
             request.files.add(await http.MultipartFile.fromPath('files[]', picked.path!));
-          } else if (picked.bytes != null) {
-            request.files.add(http.MultipartFile.fromBytes('files[]', picked.bytes!, filename: picked.name));
+          } else {
+            final bytes = await picked.readAsBytes();
+            request.files.add(http.MultipartFile.fromBytes('files[]', bytes, filename: picked.name));
           }
         }
 
@@ -406,7 +407,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
 
               try {
                 final response = await http.post(
-                  Uri.parse('https://mindspacenlp.com/api/admin/drive/delete'),
+                  Uri.parse('${ApiConstants.baseUrl}/admin/drive/delete'),
                   headers: {
                     'Authorization': 'Bearer ${AuthManager.token}',
                     'Content-Type': 'application/json',
@@ -454,7 +455,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
               Navigator.pop(dialogCtx);
               try {
                 final response = await http.post(
-                  Uri.parse('https://mindspacenlp.com/api/admin/drive/delete'),
+                  Uri.parse('${ApiConstants.baseUrl}/admin/drive/delete'),
                   headers: {
                     'Authorization': 'Bearer ${AuthManager.token}',
                     'Content-Type': 'application/json',
@@ -497,7 +498,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
             if (isFetchingUsers) {
               Future.wait([
                 http.get(
-                  Uri.parse('https://mindspacenlp.com/api/drive/users'),
+                  Uri.parse('${ApiConstants.baseUrl}/drive/users'),
                   headers: {
                     'Authorization': 'Bearer ${AuthManager.token}',
                     'Accept': 'application/json',
@@ -505,7 +506,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
                 ),
                 if (fileIds.isNotEmpty)
                   http.get(
-                    Uri.parse('https://mindspacenlp.com/api/drive/file/${fileIds.first}/shared-users'),
+                    Uri.parse('${ApiConstants.baseUrl}/drive/file/${fileIds.first}/shared-users'),
                     headers: {
                       'Authorization': 'Bearer ${AuthManager.token}',
                       'Accept': 'application/json',
@@ -614,7 +615,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
                     Navigator.pop(dialogCtx);
                     try {
                       final response = await http.post(
-                        Uri.parse('https://mindspacenlp.com/api/drive/share'),
+                        Uri.parse('${ApiConstants.baseUrl}/drive/share'),
                         headers: {
                           'Authorization': 'Bearer ${AuthManager.token}',
                           'Content-Type': 'application/json',
@@ -669,7 +670,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
     List<FileModel> availableFolders = [];
     try {
       final res = await http.get(
-        Uri.parse('https://mindspacenlp.com/api/drive/my-drive'),
+        Uri.parse('${ApiConstants.baseUrl}/drive/my-drive'),
         headers: {
           'Authorization': 'Bearer ${AuthManager.token}',
           'Accept': 'application/json',
@@ -764,7 +765,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
                     _clearSelection();
                     try {
                       final response = await http.post(
-                        Uri.parse('https://mindspacenlp.com/api/drive/move'),
+                        Uri.parse('${ApiConstants.baseUrl}/drive/move'),
                         headers: {
                           'Authorization': 'Bearer ${AuthManager.token}',
                           'Content-Type': 'application/json',
@@ -905,7 +906,7 @@ class _FolderViewPageState extends State<FolderViewPage> {
                 Navigator.pop(context);
                 try {
                   final response = await http.post(
-                    Uri.parse('https://mindspacenlp.com/api/drive/rename'),
+                    Uri.parse('${ApiConstants.baseUrl}/drive/rename'),
                     headers: {
                       'Authorization': 'Bearer ${AuthManager.token}',
                       'Content-Type': 'application/json',

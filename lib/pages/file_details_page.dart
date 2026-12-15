@@ -5,14 +5,10 @@ import '../constants/mock_data.dart';
 import '../models/file_model.dart';
 import '../widgets/buttons.dart';
 import '../services/role_manager.dart';
-import '../services/offline_access_tracker.dart';
 import '../services/download_service.dart';
 import 'preview/file_previewer_page.dart';
-import '../widgets/platform_preview/preview_loader.dart';
 import '../widgets/rotating_vinyl.dart';
 import '../services/recent_service.dart';
-import '../widgets/custom_audio_player.dart';
-import '../widgets/custom_video_player.dart';
 import '../widgets/app_toast.dart';
 
 class FileDetailsPage extends StatefulWidget {
@@ -253,6 +249,33 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
     );
   }
 
+  Future<void> _openFileInApp() async {
+    if (widget.file.isFolder) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Folder navigation triggered (UI only)')),
+      );
+      return;
+    }
+
+    final fileToOpen = widget.file.copyWith(
+      name: _fileName,
+      isFavorite: _isFavorite,
+      isDownloaded: _isDownloaded,
+      previewUrl: _activePath ?? widget.file.previewUrl,
+    );
+
+    await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => FilePreviewerPage(
+          file: fileToOpen,
+          initialPosition: Duration.zero,
+          autoPlay: true,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -329,24 +352,7 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
                   PrimaryButton(
                     text: widget.file.isFolder ? 'Open Folder' : 'Open / View File',
                     icon: widget.file.isFolder ? Icons.folder_open_rounded : Icons.visibility_rounded,
-                    onPressed: () async {
-                      if (widget.file.isFolder) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Folder navigation triggered (UI only)')),
-                        );
-                      } else {
-                        await Navigator.push<Map<String, dynamic>>(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => FilePreviewerPage(
-                              file: widget.file,
-                              initialPosition: Duration.zero,
-                              autoPlay: true,
-                            ),
-                          ),
-                        );
-                      }
-                    },
+                    onPressed: _openFileInApp,
                   ),
                   if (!widget.file.isFolder) ...[
                     const SizedBox(height: 16),
@@ -440,9 +446,13 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
           ),
         ],
       ),
-      child: ClipRRect(
+      child: InkWell(
         borderRadius: BorderRadius.circular(24),
-        child: _buildPreviewContent(context),
+        onTap: widget.file.isFolder ? null : _openFileInApp,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: _buildPreviewContent(context),
+        ),
       ),
     );
 
@@ -460,23 +470,19 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
   }
 
   Widget _buildPreviewContent(BuildContext context) {
-    final theme = Theme.of(context);
-    final url = _activePath;
-    final hasUrl = url != null && url.isNotEmpty;
-
-    if (widget.file.format == 'folder') {
+    if (widget.file.isFolder) {
       return _buildPreviewIcon(Icons.folder_rounded, Colors.amber.shade600);
     }
 
-    final format = widget.file.format.toLowerCase();
+    final format = widget.file.effectiveFormat;
 
-    if (format == 'pdf') {
+    if (FileModel.isPdfFormat(format)) {
       return _buildPreviewIcon(Icons.picture_as_pdf_rounded, AppColors.error);
     }
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'image'].contains(format)) {
+    if (FileModel.isImageFormat(format)) {
       return _buildPreviewIcon(Icons.image_rounded, AppColors.info);
     }
-    if (format == 'mp3' || format == 'audio' || format == 'wav') {
+    if (FileModel.isAudioFormat(format)) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
         child: Column(
@@ -495,7 +501,7 @@ class _FileDetailsPageState extends State<FileDetailsPage> {
         ),
       );
     }
-    if (format == 'video' || format == 'mp4' || format == 'mov') {
+    if (FileModel.isVideoFormat(format)) {
       return Stack(
         alignment: Alignment.center,
         children: [

@@ -227,7 +227,8 @@ class FileCard extends StatelessWidget {
   }
 
   Widget _buildFileIcon(BuildContext context) {
-    final isImg = ['image', 'png', 'jpg', 'jpeg', 'webp', 'gif'].contains(file.format.toLowerCase());
+    final effectiveFormat = file.effectiveFormat;
+    final isImg = FileModel.isImageFormat(effectiveFormat);
     if (isImg && file.previewUrl != null && file.previewUrl!.isNotEmpty) {
       return Hero(
         tag: 'hero-icon-${file.id}',
@@ -247,26 +248,27 @@ class FileCard extends StatelessWidget {
     IconData icon;
     Color color;
 
-    switch (file.format) {
-      case 'folder':
-        icon = Icons.folder_rounded;
-        color = Colors.amber.shade600;
-        break;
-      case 'pdf':
-        icon = Icons.picture_as_pdf_rounded;
-        color = AppColors.error;
-        break;
-      case 'video':
-        icon = Icons.video_library_rounded;
-        color = AppColors.secondary;
-        break;
-      case 'doc':
-        icon = Icons.description_rounded;
-        color = AppColors.primary;
-        break;
-      default:
-        icon = Icons.insert_drive_file_rounded;
-        color = Colors.grey;
+    if (file.isFolder) {
+      icon = Icons.folder_rounded;
+      color = Colors.amber.shade600;
+    } else if (FileModel.isPdfFormat(effectiveFormat)) {
+      icon = Icons.picture_as_pdf_rounded;
+      color = AppColors.error;
+    } else if (FileModel.isVideoFormat(effectiveFormat)) {
+      icon = Icons.video_library_rounded;
+      color = AppColors.secondary;
+    } else if (FileModel.isAudioFormat(effectiveFormat)) {
+      icon = Icons.audiotrack_rounded;
+      color = AppColors.accent;
+    } else if (effectiveFormat == 'ppt') {
+      icon = Icons.slideshow_rounded;
+      color = AppColors.warning;
+    } else if (effectiveFormat == 'doc') {
+      icon = Icons.description_rounded;
+      color = AppColors.primary;
+    } else {
+      icon = Icons.insert_drive_file_rounded;
+      color = Colors.grey;
     }
 
     return Hero(

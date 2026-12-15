@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import '../constants/api_constants.dart';
 import '../constants/mock_data.dart';
 import '../models/notification_model.dart';
 import '../services/auth_manager.dart';
@@ -41,7 +42,7 @@ class _NotificationsPageState extends State<NotificationsPage>
     if (AuthManager.token == null || AuthManager.token!.startsWith('google_token_')) return;
     try {
       final response = await http.get(
-        Uri.parse('https://mindspacenlp.com/api/notifications'),
+        Uri.parse('${ApiConstants.baseUrl}/notifications'),
         headers: {
           'Authorization': 'Bearer ${AuthManager.token}',
           'Accept': 'application/json',

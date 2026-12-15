@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../../constants/api_constants.dart';
 import '../../constants/app_colors.dart';
 import '../../services/auth_manager.dart';
 import '../../widgets/search_bar_widget.dart';
@@ -51,7 +52,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
 
     try {
       final response = await http.get(
-        Uri.parse('https://mindspacenlp.com/api/admin/users'),
+        Uri.parse('${ApiConstants.baseUrl}/admin/users'),
         headers: {
           'Authorization': 'Bearer ${AuthManager.token}',
           'Accept': 'application/json',
@@ -241,7 +242,7 @@ class _AdminPanelPageState extends State<AdminPanelPage> {
                       final newPassword = passwordController.text.trim();
                       try {
                         final res = await http.post(
-                          Uri.parse('https://mindspacenlp.com/api/admin/users/${user.id}/change-password'),
+                          Uri.parse('${ApiConstants.baseUrl}/admin/users/${user.id}/change-password'),
                           headers: {
                             'Authorization': 'Bearer ${AuthManager.token}',
                             'Content-Type': 'application/json',

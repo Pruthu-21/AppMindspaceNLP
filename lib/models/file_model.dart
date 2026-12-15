@@ -51,22 +51,79 @@ class FileModel {
 
   static String detectFormat(String name, String? mimeType, bool isFolder) {
     if (isFolder) return 'folder';
-    
+
     final mime = (mimeType ?? '').toLowerCase();
     if (mime.contains('pdf')) return 'pdf';
-    if (mime.contains('audio') || mime.contains('mp3') || mime.contains('wav')) return 'mp3';
-    if (mime.contains('video') || mime.contains('mp4') || mime.contains('mov')) return 'mp4';
+    if (mime.contains('audio') ||
+        mime.contains('mp3') ||
+        mime.contains('wav') ||
+        mime.contains('ogg') ||
+        mime.contains('aac') ||
+        mime.contains('flac') ||
+        mime.contains('m4a')) {
+      return 'mp3';
+    }
+    if (mime.contains('video') ||
+        mime.contains('mp4') ||
+        mime.contains('mov') ||
+        mime.contains('webm') ||
+        mime.contains('mkv')) {
+      return 'mp4';
+    }
     if (mime.contains('presentation') || mime.contains('ppt')) return 'ppt';
-    if (mime.contains('image') || mime.contains('png') || mime.contains('jpg') || mime.contains('jpeg')) return 'png';
-    
-    final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
-    if (['pdf'].contains(ext)) return 'pdf';
-    if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'].contains(ext)) return 'mp3';
-    if (['mp4', 'mov', 'mkv', 'webm', 'avi', 'flv', 'wmv'].contains(ext)) return 'mp4';
+    if (mime.contains('image') ||
+        mime.contains('png') ||
+        mime.contains('jpg') ||
+        mime.contains('jpeg') ||
+        mime.contains('webp') ||
+        mime.contains('gif') ||
+        mime.contains('svg') ||
+        mime.contains('bmp')) {
+      return 'png';
+    }
+
+    final cleanName = name.trim().toLowerCase();
+    final ext = cleanName.contains('.') ? cleanName.split('.').last : '';
+    if (ext == 'pdf') return 'pdf';
+    if (['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'wma'].contains(ext)) return 'mp3';
+    if (['mp4', 'mov', 'mkv', 'webm', 'avi', 'flv', 'wmv', 'm4v', '3gp'].contains(ext)) return 'mp4';
     if (['ppt', 'pptx'].contains(ext)) return 'ppt';
-    if (['png', 'jpg', 'jpeg', 'gif', 'webp'].contains(ext)) return 'png';
-    
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'avif', 'ico', 'heic', 'heif'].contains(ext)) {
+      return 'png';
+    }
+
     return 'doc';
+  }
+
+  static bool isPdfFormat(String format) => format.trim().toLowerCase() == 'pdf';
+
+  static bool isVideoFormat(String format) =>
+      ['mp4', 'video', 'mov', 'mkv', 'webm', 'avi', 'flv', 'wmv', 'm4v', '3gp']
+          .contains(format.trim().toLowerCase());
+
+  static bool isAudioFormat(String format) =>
+      ['mp3', 'audio', 'wav', 'ogg', 'm4a', 'flac', 'aac', 'opus', 'wma']
+          .contains(format.trim().toLowerCase());
+
+  static bool isImageFormat(String format) =>
+      ['png', 'jpg', 'jpeg', 'gif', 'webp', 'image', 'bmp', 'svg', 'avif', 'ico', 'heic', 'heif']
+          .contains(format.trim().toLowerCase());
+
+  String get effectiveFormat {
+    final normalized = format.trim().toLowerCase();
+    if (isFolder ||
+        isPdfFormat(normalized) ||
+        isVideoFormat(normalized) ||
+        isAudioFormat(normalized) ||
+        isImageFormat(normalized)) {
+      return normalized;
+    }
+    return detectFormat(name, normalized, isFolder);
+  }
+
+  bool get isMedia {
+    final f = effectiveFormat;
+    return isVideoFormat(f) || isAudioFormat(f);
   }
 
   String get sizeString {

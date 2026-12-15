@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
 import '../services/auth_manager.dart';
 
@@ -66,7 +67,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
     if (AuthManager.token == null || AuthManager.token!.startsWith('google_token_')) return;
     try {
       final response = await http.get(
-        Uri.parse('https://mindspacenlp.com/api/chat/messages'),
+        Uri.parse('${ApiConstants.baseUrl}/chat/messages'),
         headers: {
           'Authorization': 'Bearer ${AuthManager.token}',
           'Accept': 'application/json',
@@ -128,7 +129,7 @@ class _ReviewsPageState extends State<ReviewsPage> {
     if (AuthManager.token != null && !AuthManager.token!.startsWith('google_token_')) {
       try {
         await http.post(
-          Uri.parse('https://mindspacenlp.com/api/chat/send'),
+          Uri.parse('${ApiConstants.baseUrl}/chat/send'),
           headers: {
             'Authorization': 'Bearer ${AuthManager.token}',
             'Content-Type': 'application/json',

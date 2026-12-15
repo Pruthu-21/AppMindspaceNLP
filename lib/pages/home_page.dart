@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../constants/api_constants.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/mock_data.dart';
 import '../../models/file_model.dart';
@@ -111,7 +112,7 @@ class _HomePageState extends State<HomePage> {
             if (!fileUrl.startsWith('/storage/') && fileUrl.startsWith('/drive/')) {
               fileUrl = '/storage$fileUrl';
             }
-            fileUrl = 'https://mindspacenlp.com$fileUrl';
+            fileUrl = '${ApiConstants.baseDomain}$fileUrl';
           }
         }
 
@@ -164,7 +165,7 @@ class _HomePageState extends State<HomePage> {
       List<FileModel> myDrive = [];
       try {
         final resMy = await http.get(
-          Uri.parse('https://mindspacenlp.com/api/drive/my-drive'),
+          Uri.parse('${ApiConstants.baseUrl}/drive/my-drive'),
           headers: {'Authorization': 'Bearer ${AuthManager.token}', 'Accept': 'application/json'},
         ).timeout(const Duration(seconds: 10));
 
@@ -177,7 +178,7 @@ class _HomePageState extends State<HomePage> {
       List<FileModel> shared = [];
       try {
         final resShared = await http.get(
-          Uri.parse('https://mindspacenlp.com/api/drive/shared-with-me'),
+          Uri.parse('${ApiConstants.baseUrl}/drive/shared-with-me'),
           headers: {'Authorization': 'Bearer ${AuthManager.token}', 'Accept': 'application/json'},
         ).timeout(const Duration(seconds: 10));
 
@@ -418,24 +419,24 @@ class _HomePageState extends State<HomePage> {
     }
 
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
+      final files = await FilePicker.pickFiles(
         type: FileType.any,
       );
 
-      if (result != null && result.files.isNotEmpty) {
-        if (mounted) AppToast.showInfo(context, 'Uploading ${result.files.length} file(s)...');
+      if (files.isNotEmpty) {
+        if (mounted) AppToast.showInfo(context, 'Uploading ${files.length} file(s)...');
 
-        final uri = Uri.parse('https://mindspacenlp.com/api/admin/drive/upload');
+        final uri = Uri.parse('${ApiConstants.baseUrl}/admin/drive/upload');
         final request = http.MultipartRequest('POST', uri);
         request.headers['Authorization'] = 'Bearer ${AuthManager.token}';
         request.headers['Accept'] = 'application/json';
 
-        for (var picked in result.files) {
+        for (var picked in files) {
           if (picked.path != null) {
             request.files.add(await http.MultipartFile.fromPath('files[]', picked.path!));
-          } else if (picked.bytes != null) {
-            request.files.add(http.MultipartFile.fromBytes('files[]', picked.bytes!, filename: picked.name));
+          } else {
+            final bytes = await picked.readAsBytes();
+            request.files.add(http.MultipartFile.fromBytes('files[]', bytes, filename: picked.name));
           }
         }
 
@@ -562,7 +563,7 @@ class _HomePageState extends State<HomePage> {
                   Navigator.pop(dialogCtx);
                   try {
                     final response = await http.post(
-                      Uri.parse('https://mindspacenlp.com/api/drive/folder/create'),
+                      Uri.parse('${ApiConstants.baseUrl}/drive/folder/create'),
                       headers: {
                         'Authorization': 'Bearer ${AuthManager.token}',
                         'Content-Type': 'application/json',
@@ -1280,7 +1281,7 @@ class _HomePageState extends State<HomePage> {
 
               try {
                 final response = await http.post(
-                  Uri.parse('https://mindspacenlp.com/api/admin/drive/delete'),
+                  Uri.parse('${ApiConstants.baseUrl}/admin/drive/delete'),
                   headers: {
                     'Authorization': 'Bearer ${AuthManager.token}',
                     'Content-Type': 'application/json',
@@ -1332,7 +1333,7 @@ class _HomePageState extends State<HomePage> {
                 Navigator.pop(context);
                 try {
                   final response = await http.post(
-                    Uri.parse('https://mindspacenlp.com/api/admin/drive/rename'),
+                    Uri.parse('${ApiConstants.baseUrl}/admin/drive/rename'),
                     headers: {
                       'Authorization': 'Bearer ${AuthManager.token}',
                       'Content-Type': 'application/json',
@@ -1373,7 +1374,7 @@ class _HomePageState extends State<HomePage> {
             if (isFetchingUsers) {
               Future.wait([
                 http.get(
-                  Uri.parse('https://mindspacenlp.com/api/drive/users'),
+                  Uri.parse('${ApiConstants.baseUrl}/drive/users'),
                   headers: {
                     'Authorization': 'Bearer ${AuthManager.token}',
                     'Accept': 'application/json',
@@ -1381,7 +1382,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 if (fileIds.isNotEmpty)
                   http.get(
-                    Uri.parse('https://mindspacenlp.com/api/drive/file/${fileIds.first}/shared-users'),
+                    Uri.parse('${ApiConstants.baseUrl}/drive/file/${fileIds.first}/shared-users'),
                     headers: {
                       'Authorization': 'Bearer ${AuthManager.token}',
                       'Accept': 'application/json',
@@ -1490,7 +1491,7 @@ class _HomePageState extends State<HomePage> {
                     Navigator.pop(dialogCtx);
                     try {
                       final response = await http.post(
-                        Uri.parse('https://mindspacenlp.com/api/drive/share'),
+                        Uri.parse('${ApiConstants.baseUrl}/drive/share'),
                         headers: {
                           'Authorization': 'Bearer ${AuthManager.token}',
                           'Content-Type': 'application/json',
@@ -1607,7 +1608,7 @@ class _HomePageState extends State<HomePage> {
                     _clearSelection();
                     try {
                       final response = await http.post(
-                        Uri.parse('https://mindspacenlp.com/api/drive/move'),
+                        Uri.parse('${ApiConstants.baseUrl}/drive/move'),
                         headers: {
                           'Authorization': 'Bearer ${AuthManager.token}',
                           'Content-Type': 'application/json',

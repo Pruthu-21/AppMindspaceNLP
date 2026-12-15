@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../constants/api_constants.dart';
 import '../constants/app_colors.dart';
 import '../models/file_model.dart';
 import '../widgets/search_bar_widget.dart';
@@ -36,7 +37,7 @@ class _RecentPageState extends State<RecentPage> {
     try {
       if (AuthManager.token != null && !AuthManager.token!.startsWith('google_token_')) {
         final response = await http.get(
-          Uri.parse('https://mindspacenlp.com/api/drive/shared-with-me'),
+          Uri.parse('${ApiConstants.baseUrl}/drive/shared-with-me'),
           headers: {
             'Authorization': 'Bearer ${AuthManager.token}',
             'Accept': 'application/json',
@@ -53,7 +54,7 @@ class _RecentPageState extends State<RecentPage> {
             final format = FileModel.detectFormat(name, mime, isFolder);
 
             String? url = (item['url'] ?? item['path'])?.toString();
-            if (url != null && !url.startsWith('http')) url = 'https://mindspacenlp.com/$url';
+            if (url != null && !url.startsWith('http')) url = '${ApiConstants.baseDomain}/$url';
 
             final customSize = item['size']?.toString();
             final rawBytes = item['size_bytes'] ?? item['bytes'] ?? item['file_size_bytes'] ?? item['size_in_bytes'];
